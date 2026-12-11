@@ -207,11 +207,11 @@ class DALService:
         self, status: ResourceRegistrationStatus
     ) -> list[Resource]:
         with self._session_scope() as reg:
-            return [r for r in find_resources(reg) if r.registration_status == status]
+            return find_resources(reg, registration_status=status).resources
 
     def list_resources_by_env_build_status(self, status: EnvBuildStatus) -> list[Resource]:
         with self._session_scope() as reg:
-            return [r for r in find_resources(reg) if r.env_build_status == status]
+            return [r for r in find_resources(reg).resources if r.env_build_status == status]
 
     def set_env_build_status(
         self, resource_id: str, target: EnvBuildStatus, error: str = ""

@@ -13,7 +13,7 @@ dependencies = [
     # head. 2cca711 = metadata-schema feature/MISM-296 (env_build_status,
     # migration 010) — move to the develop merge commit once MISM-296 merges.
     # Bump this deliberately, together with the DB migration.
-    "mism-registry[postgres] @ git+https://github.com/mism-center/metadata-schema.git@2cca7116895f36cf44643db6d32e4739d9125745",
+    "mism-registry[postgres] @ git+https://github.com/mism-center/metadata-schema.git@b459e158399efdda923496a7e5c5db3466262659",
 ]
 
 [tool.hatch.metadata]
