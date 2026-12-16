@@ -176,6 +176,8 @@ class BuildService:
         }
         if request.prompt:
             env["PROMPT"] = request.prompt
+        if request.model:
+            env["AI_MODEL"] = request.model
 
         try:
             result = await self._appstore.launch_job(
