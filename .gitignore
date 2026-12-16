@@ -1,0 +1,32 @@
+# Environment
+.env
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Claude
+.claude/
+claude_*.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment-specific overrides and local-only files — never commit
+helm/**/values-azure.yaml
+helm/appstore-values-azure.yaml
+*-dontpush*
+Azureresources.csv

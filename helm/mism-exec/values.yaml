@@ -1,0 +1,100 @@
+replicaCount: 1
+
+image:
+  repository: mismplatform/exec-platform
+  tag: latest
+  pullPolicy: Always
+
+imagePullSecrets:
+  - name: image-pull-secret
+
+serviceAccount:
+  create: true
+  name: mism-exec
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+  host: mism-exec.apps.renci.org
+  tls:
+    secretName: mism-exec.apps.renci.org-tls
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+probes:
+  liveness:
+    path: /healthz
+    initialDelaySeconds: 5
+    periodSeconds: 30
+  readiness:
+    path: /healthz
+    initialDelaySeconds: 3
+    periodSeconds: 10
+
+# --- Storage ---
+storage:
+  irodsPvcName: irods-pvc
+  mountIrodsPvc: true
+  irodsMountPath: /irods
+  readOnly: false
+
+# --- DAL / Postgres ---
+database:
+  host: metadata-store
+  port: 5432
+  name: mism
+  user: mism
+  existingSecret: model-discovery-secrets
+  secretKey: databasePassword
+
+# --- Appstore (interactive sessions) ---
+appstore:
+  url: http://helx-appstore:8000
+  username: admin
+  existingSecret: helx-appstore
+  secretKey: APPSTORE_DJANGO_PASSWORD
+  ambassadorUrl: https://mism-apps.apps.renci.org
+
+# --- LLM (annotation agent) ---
+llm:
+  existingSecret: llm-credentials
+  secretKey: api_key
+  apiKeyEnvName: "LLM_API_KEY"
+
+# --- envbuild (envagent image builder, POST /api/v1/builds) ---
+# Names of objects from envagent's deploy/envbuild.yaml + its two Secrets.
+# They must exist in the namespace appstore creates Jobs in, and appstore must
+# allowlist the ServiceAccount (JOB_ALLOWED_SERVICE_ACCOUNTS=envbuild).
+envbuild:
+  agentImage: mismplatform/pi-envagent:1.0.0
+  serviceAccount: envbuild
+  workPvc: envbuild-work
+  llmSecret: envbuild-llm
+  tuningConfigMap: envbuild-tuning
+  registrySecret: envbuild-registry-auth
+  ttlSeconds: 86400
+  cpus: "1"
+  memory: 2Gi
+  # Mount envbuild-work read-only so the build poller can read the agent's
+  # verdict and per-job files. The PVC must exist in this namespace.
+  mountWorkPvc: true
+  workMountPath: /envbuild-work
+  verdictGraceSeconds: 120
+  # Discovery's internal build callback; empty → outcomes are only logged.
+  # The network must allow mism-exec → discovery-gateway.
+  callbackUrl: http://discovery-gateway:8000/api/internal/builds
+
+securityContext:
+  runAsUser: 995
