@@ -18,6 +18,12 @@ class BuildRequest(BaseModel):
     prompt: str | None = Field(
         None, description="Extra instruction appended to the agent's task (PROMPT)"
     )
+    model: str | None = Field(
+        None,
+        max_length=128,
+        pattern=r"^\S+$",
+        description="LLM the agent runs on (AI_MODEL); omit to use envagent's default",
+    )
 
 
 class BuildResponse(BaseModel):

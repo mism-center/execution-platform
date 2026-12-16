@@ -135,6 +135,7 @@ class TestLaunch:
         assert env["ENVBUILD_MODELS_PVC"] == "irods-pvc"
         assert env["ENVBUILD_WORK_PVC"] == "envbuild-work"
         assert "PROMPT" not in env
+        assert "AI_MODEL" not in env
         # appstore's env serializer rejects blank values.
         assert all(v for v in env.values())
 
@@ -182,6 +183,17 @@ class TestLaunch:
         env = _launch_kwargs(mock_appstore)["env"]
         assert env["ANNOTATION"] == f"/models/{MODEL_REL}/metadata-package-na1"
         assert env["PROMPT"] == "prefer python 3.10"
+
+    async def test_model_override_sets_ai_model(
+        self,
+        build_service: BuildService,
+        dal: DALService,
+        mock_appstore: AppstoreClient,
+        tmp_path: Path,
+    ) -> None:
+        model_id = _model(dal, tmp_path)
+        await build_service.launch(BuildRequest(resource_id=model_id, model="gpt-4o-mini"))
+        assert _launch_kwargs(mock_appstore)["env"]["AI_MODEL"] == "gpt-4o-mini"
 
     async def test_unknown_resource(self, build_service: BuildService) -> None:
         with pytest.raises(LookupError):
@@ -417,6 +429,14 @@ class TestBuildsApi:
     def test_post_404(self, api: TestClient) -> None:
         resp = api.post("/api/v1/builds", json={"resource_id": "nope"})
         assert resp.status_code == 404
+
+    @pytest.mark.parametrize("model", ["", "  ", "gpt 6", "x" * 129])
+    def test_post_422_on_bad_model(
+        self, api: TestClient, mock_appstore: AppstoreClient, model: str
+    ) -> None:
+        resp = api.post("/api/v1/builds", json={"resource_id": "any", "model": model})
+        assert resp.status_code == 422
+        mock_appstore.launch_job.assert_not_called()
 
     def test_post_400_when_not_approved(
         self, api: TestClient, dal: DALService, tmp_path: Path
