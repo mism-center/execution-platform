@@ -55,8 +55,7 @@ class Settings(BaseSettings):
     # Names of the cluster objects from envagent's deploy/envbuild.yaml plus
     # its two Secrets; all must live in the namespace appstore creates Jobs in.
     # The agent spawns its Kaniko/verify pods in its own pod's namespace.
-    # :k8s-test, not :develop — :develop predates envagent's in-cluster rewrite.
-    envbuild_agent_image: str = "mismplatform/pi-envagent:k8s-test"
+    envbuild_agent_image: str = "mismplatform/pi-envagent:1.0.0"
     envbuild_service_account: str = "envbuild"
     envbuild_work_pvc: str = "envbuild-work"
     envbuild_llm_secret: str = "envbuild-llm"
