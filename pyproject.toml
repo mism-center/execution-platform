@@ -1,7 +1,7 @@
 [project]
 name = "mism-exec"
-version = "0.1.0"
-description = "MISM Execution Platform — orchestrates model execution on Kubernetes"
+version = "1.0.0"
+description = "MDSC Execution Platform — orchestrates model execution on Kubernetes"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 dependencies = [

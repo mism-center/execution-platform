@@ -72,7 +72,7 @@ def create_app() -> FastAPI:
 
     app = FastAPI(
         title="MISM Execution Platform",
-        version="0.1.0",
+        version="1.0.0",
         description=(
             "Orchestrates model execution on Kubernetes for the MISM ecosystem. "
             "Provides run lifecycle management via the DAL (mism-registry) and "

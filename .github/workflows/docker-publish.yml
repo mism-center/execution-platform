@@ -1,11 +1,14 @@
-# Build and push Docker image to Docker Hub on pushes to test branches.
-# Tags the image with the short commit SHA.
+# Build and push Docker image to Docker Hub on pushes to test branches and
+# release tags. Tags the image with the short commit SHA plus the branch name,
+# or the version for a release tag (v1.0.0 -> 1.0.0).
 name: Docker Build & Push
 
 on:
   push:
     branches-ignore:
       - "main"
+    tags:
+      - "v*"
 
 permissions:
   contents: read
@@ -30,11 +33,14 @@ jobs:
         id: meta
         run: |
           SHORT_SHA="${GITHUB_SHA::7}"
-          BRANCH="${GITHUB_REF_NAME}"
-          # Sanitize branch name for Docker tag (replace / with -)
-          BRANCH_TAG="${BRANCH//\//-}"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            REF_TAG="${GITHUB_REF_NAME#v}"
+          else
+            # Sanitize branch name for Docker tag (replace / with -)
+            REF_TAG="${GITHUB_REF_NAME//\//-}"
+          fi
           echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
-          echo "branch_tag=${BRANCH_TAG}" >> "$GITHUB_OUTPUT"
+          echo "ref_tag=${REF_TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Build and push
         uses: docker/build-push-action@v6
@@ -43,7 +49,7 @@ jobs:
           push: true
           tags: |
             mismplatform/exec-platform:${{ steps.meta.outputs.short_sha }}
-            mismplatform/exec-platform:${{ steps.meta.outputs.branch_tag }}
+            mismplatform/exec-platform:${{ steps.meta.outputs.ref_tag }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           labels: |
