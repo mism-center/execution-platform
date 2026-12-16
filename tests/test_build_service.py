@@ -124,7 +124,7 @@ class TestLaunch:
         assert _env_status(dal, model_id) == EnvBuildStatus.BUILDING
         mock_appstore.job_status.assert_awaited_once_with(f"build-{model_id}")
         mock_appstore.delete_job.assert_not_awaited()
-        assert kw["image"] == "mismplatform/pi-envagent:k8s-test"
+        assert kw["image"] == "mismplatform/pi-envagent:1.0.0"
         assert resp.model_repo == f"/models/{MODEL_REL}"
 
         env = kw["env"]

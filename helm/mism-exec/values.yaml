@@ -78,7 +78,7 @@ llm:
 # They must exist in the namespace appstore creates Jobs in, and appstore must
 # allowlist the ServiceAccount (JOB_ALLOWED_SERVICE_ACCOUNTS=envbuild).
 envbuild:
-  agentImage: mismplatform/pi-envagent:k8s-test
+  agentImage: mismplatform/pi-envagent:1.0.0
   serviceAccount: envbuild
   workPvc: envbuild-work
   llmSecret: envbuild-llm
