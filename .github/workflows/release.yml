@@ -1,0 +1,43 @@
+# Release when a PR is merged into main. The PR title selects the version
+# increase. The version is only in the git tag. CI commits nothing.
+#
+#   image    mismplatform/exec-platform:X.Y.Z
+#   git tag  vX.Y.Z, made last, with a GitHub Release
+name: Release
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One release at a time. Never cancel a release during a push.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.event.pull_request.merged == true
+    uses: mism-center/.github/.github/workflows/release-version.yml@ci/shared-workflows
+    with:
+      shared-ref: ci/shared-workflows
+
+  image:
+    needs: version
+    if: needs.version.outputs.version != ''
+    uses: mism-center/.github/.github/workflows/image.yml@ci/shared-workflows
+    with:
+      image: mismplatform/exec-platform
+      version: ${{ needs.version.outputs.version }}
+    secrets: inherit
+
+  tag:
+    needs: [version, image]
+    permissions:
+      contents: write
+    uses: mism-center/.github/.github/workflows/release-tag.yml@ci/shared-workflows
+    with:
+      version: ${{ needs.version.outputs.version }}
