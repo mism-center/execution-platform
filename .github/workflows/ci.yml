@@ -1,33 +1,42 @@
+# CI. The shared workflows in mism-center/.github contain the logic.
+#
+# An image is pushed only on develop, or on a PR with the publish-image label.
 name: CI
 
 on:
-  push:
-    branches: [ main ]
   pull_request:
+    branches: [develop, main]
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
+  python:
+    uses: mism-center/.github/.github/workflows/ci-python.yml@ci/shared-workflows
+    with:
+      python-version: "3.11"
+      run: |
+        pip install -e ".[dev]"
+        ruff check src/ tests/
+        pytest
+
+  chart:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - run: helm lint helm/mism-exec
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Cache pip
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('pyproject.toml') }}
-          restore-keys: ${{ runner.os }}-pip-
-
-      - name: Install dependencies
-        run: pip install -e ".[dev]"
-
-      - name: Lint
-        run: ruff check src/ tests/
-
-      - name: Test
-        run: pytest
+  image:
+    needs: python
+    uses: mism-center/.github/.github/workflows/image.yml@ci/shared-workflows
+    with:
+      image: mismplatform/exec-platform
+    secrets: inherit
