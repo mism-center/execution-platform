@@ -318,7 +318,7 @@ class RunService:
 
         try:
             result = await self._appstore.launch_job(
-                name=f"mism-{model.name[:12]}-{run_id[:8]}".lower().replace(" ", "-"),
+                name=f"run-{model.id[:8]}-{run_id[:8]}",
                 identifier=sid,
                 image=image,
                 cpus=cpus,
